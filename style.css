@@ -1,0 +1,62 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Full-screen map */
+#map {
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Floating “Add story” form */
+#story-form {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  width: 260px;
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+#story-form h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+#selected-coords {
+  font-size: 0.8rem;
+  color: #ccc;
+}
+
+#story-text {
+  resize: vertical;
+  min-height: 80px;
+  border-radius: 0.5rem;
+  border: none;
+  padding: 0.5rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+#save-story {
+  margin-top: 0.25rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#save-story:hover {
+  opacity: 0.9;
+}
