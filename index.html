@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>Queer Map Prototype</title>
+  <meta charset="UTF-8" />
+  <title>Interactive Pin Map</title>
 
   <!-- Leaflet CSS -->
   <link
@@ -12,20 +12,34 @@
     crossorigin=""
   />
 
-  <!-- Your CSS -->
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    #map {
+      height: 100%;
+      width: 100%;
+    }
+    .info-box {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 1000;
+      background: white;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.3);
+    }
+  </style>
 </head>
 <body>
-  <!-- The map goes here -->
-  <div id="map"></div>
-
-  <!-- Floating form for adding stories -->
-  <div id="story-form">
-    <h2>Add a story</h2>
-    <p id="selected-coords">Click on the map to choose a location.</p>
-    <textarea id="story-text" placeholder="Write your story here..."></textarea>
-    <button id="save-story">Save story</button>
+  <div class="info-box">
+    Click anywhere on the map to drop a pin. Pins are saved in this browser.
   </div>
+  <div id="map"></div>
 
   <!-- Leaflet JS -->
   <script
@@ -34,7 +48,60 @@
     crossorigin=""
   ></script>
 
-  <!-- Your JS -->
-  <script src="script.js"></script>
+  <script>
+    // 1. Center point you gave
+    const centerLat = 38.853466151864964;
+    const centerLng = -77.36394129946397;
+
+    // 2. Radius: 15 miles in meters (~24,140 m)
+    const radiusMeters = 24140;
+
+    // 3. Create the map first (we'll set maxBounds after we know them)
+    const map = L.map('map', {
+      minZoom: 10
+    });
+
+    // 4. Add the base map tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    // 5. Create the circle and add it to the map
+    const circle = L.circle([centerLat, centerLng], {
+      radius: radiusMeters,
+      // optional styling
+      color: 'red',
+      weight: 2,
+      fillOpacity: 0.1
+    }).addTo(map);
+
+    // 6. Restrict the map to the bounding box of that circle
+    const circleBounds = circle.getBounds();
+    map.setMaxBounds(circleBounds);
+    map.fitBounds(circleBounds);
+
+    // 7. Load existing pins from localStorage
+    let savedPins = JSON.parse(localStorage.getItem('pins') || '[]');
+    savedPins.forEach((p) => {
+      L.marker([p.lat, p.lng]).addTo(map);
+    });
+
+    // 8. On click, drop a pin (but only if it's inside the circle)
+    map.on('click', function (e) {
+      const { lat, lng } = e.latlng;
+      const clickPoint = L.latLng(lat, lng);
+
+      // Only allow pins inside the circle
+      if (clickPoint.distanceTo([centerLat, centerLng]) <= radiusMeters) {
+        L.marker([lat, lng]).addTo(map);
+        savedPins.push({ lat, lng });
+        localStorage.setItem('pins', JSON.stringify(savedPins));
+      } else {
+        // Optional: let user know they clicked outside the allowed area
+        console.log('Click is outside the 15-mile radius.');
+      }
+    });
+  </script>
 </body>
 </html>
